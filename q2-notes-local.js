@@ -204,6 +204,13 @@
         if (sb) sb.classList.toggle('open');
     };
 
+    window.toggleImgTheme = function () {
+        const isLight = document.body.classList.toggle('light-imgs');
+        localStorage.setItem('pyqs_light_imgs', isLight ? '1' : '0');
+        const btn = document.getElementById('img-theme-btn');
+        if (btn) btn.textContent = isLight ? '🌙 Dark Images' : '☀️ Light Images';
+    };
+
     document.addEventListener('paste', (e) => {
         if (!window.hoveredQid) return;
         const items = e.clipboardData && e.clipboardData.items;
@@ -219,6 +226,11 @@
     });
 
     document.addEventListener('DOMContentLoaded', () => {
+        if (localStorage.getItem('pyqs_light_imgs') === '1') {
+            document.body.classList.add('light-imgs');
+            const btn = document.getElementById('img-theme-btn');
+            if (btn) btn.textContent = '🌙 Dark Images';
+        }
         document.querySelectorAll('.q-card').forEach((card) => {
             if (card.dataset.qid) renderNotes(card.dataset.qid);
         });

@@ -259,8 +259,10 @@
         padding: 5px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
 
-    .pdf-q-wrap { background: #ffffff; border-radius: 8px; padding: 6px 8px; overflow-x: auto; }
-    .pdf-q-img { display: block; max-width: 100%; height: auto; margin: 0 !important; border-radius: 4px; }
+    .pdf-q-wrap { background: #131313; border: 1px solid var(--border-subtle); border-radius: 8px; padding: 6px 8px; overflow-x: auto; }
+    .pdf-q-img { display: block; max-width: 100%; height: auto; margin: 0 !important; border-radius: 4px; filter: invert(0.925) hue-rotate(180deg) contrast(1.05); }
+    body.light-imgs .pdf-q-wrap { background: #ffffff; border-color: transparent; }
+    body.light-imgs .pdf-q-img { filter: none; }
 
     .q-footer { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
     .answer-toggle, .notes-panel {
@@ -317,6 +319,7 @@
                 </div>
             </div>
             <div class="header-right">
+                <button type="button" id="img-theme-btn" class="btn-ghost" onclick="toggleImgTheme()">☀️ Light Images</button>
                 <a class="home-link" href="index.html">← All Subjects</a>
                 <button type="button" class="sidebar-toggle-btn" onclick="toggleSidebar()">☰ Topics</button>
             </div>
