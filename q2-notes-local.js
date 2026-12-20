@@ -24,11 +24,13 @@
     function updateCardStatus(qid, solved) {
         const card = document.getElementById(`qcard-${qid}`);
         const badge = document.getElementById(`status-badge-${qid}`);
+        const panel = document.getElementById(`notes-panel-${qid}`);
         if (card) card.dataset.status = solved ? 'solved' : 'pending';
         if (badge) {
             badge.className = `q-status-badge ${solved ? 'solved' : 'pending'}`;
-            badge.textContent = solved ? '✅ Solved / Notes Added' : '⏳ Pending Notes';
+            badge.textContent = solved ? 'Solved' : 'Pending';
         }
+        if (panel && solved) panel.open = true;
     }
 
     function updateSolvedCounter() {
@@ -56,20 +58,21 @@
         const notes = getNotes(qid);
         updateCardStatus(qid, notes.length > 0);
         if (!notes.length) {
-            gallery.innerHTML = '<span style="color:#64748b;font-size:12px;">Drop an image, paste with Ctrl+V, or add a Markdown/LaTeX note...</span>';
+            gallery.innerHTML = '';
             return;
         }
         gallery.innerHTML = '';
         notes.forEach((n) => {
             const item = document.createElement('div');
-            item.style.cssText = 'position:relative;background:#1e293b;border:1px solid #334155;border-radius:8px;padding:8px 26px 8px 10px;max-width:100%;font-size:13px;color:#e2e8f0;';
+            item.className = 'note-item';
             if (n.type === 'image') {
                 const img = document.createElement('img');
                 img.src = n.data;
-                img.style.cssText = 'max-width:320px;max-height:240px;border-radius:6px;display:block;margin:0;';
+                img.className = 'note-img';
                 item.appendChild(img);
             } else {
                 const txt = document.createElement('div');
+                txt.className = 'note-md';
                 txt.innerHTML = window.marked ? window.marked.parse(n.text || '') : (n.text || '');
                 renderMath(txt);
                 item.appendChild(txt);
@@ -78,7 +81,7 @@
             del.type = 'button';
             del.textContent = '×';
             del.title = 'Delete note';
-            del.style.cssText = 'position:absolute;top:4px;right:6px;background:none;border:none;color:#f87171;font-size:16px;font-weight:700;cursor:pointer;line-height:1;';
+            del.className = 'note-del';
             del.onclick = () => {
                 saveNotes(qid, getNotes(qid).filter((x) => x.id !== n.id));
                 renderNotes(qid);
@@ -101,7 +104,7 @@
 
     window.pasteFromClipboard = async function (qid) {
         if (!navigator.clipboard || !navigator.clipboard.read) {
-            alert('Press Ctrl+V while hovering over this question card to paste an image.');
+            alert('Hover over the card and press Ctrl+V to paste an image.');
             return;
         }
         try {
@@ -133,7 +136,7 @@
 
     window.handleDragLeave = function (event, qid) {
         const box = document.getElementById(`notes-box-${qid}`);
-        if (box) box.style.borderColor = '#334155';
+        if (box) box.style.borderColor = 'rgba(148, 163, 184, 0.2)';
     };
 
     window.handleDrop = function (event, qid) {
@@ -180,9 +183,25 @@
 
         if (btn) {
             const orig = btn.textContent;
-            btn.textContent = '✅ Copied!';
-            setTimeout(() => { btn.textContent = orig; }, 1500);
+            btn.textContent = 'Copied!';
+            btn.classList.add('copied');
+            setTimeout(() => {
+                btn.textContent = orig;
+                btn.classList.remove('copied');
+            }, 1400);
         }
+    };
+
+    window.filterStatus = function (status, btn) {
+        window.activeStatus = status;
+        document.querySelectorAll('.status-pill').forEach((p) => p.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+        if (typeof window.applyFilters === 'function') window.applyFilters();
+    };
+
+    window.toggleSidebar = function () {
+        const sb = document.getElementById('topic-sidebar');
+        if (sb) sb.classList.toggle('open');
     };
 
     document.addEventListener('paste', (e) => {
@@ -198,18 +217,6 @@
             }
         }
     });
-
-    window.filterStatus = function (status, btn) {
-        window.activeStatus = status;
-        document.querySelectorAll('.status-pill').forEach((p) => p.classList.remove('active'));
-        if (btn) btn.classList.add('active');
-        if (typeof window.applyFilters === 'function') window.applyFilters();
-    };
-
-    window.toggleSidebar = function () {
-        const sb = document.getElementById('topic-sidebar');
-        if (sb) sb.classList.toggle('open');
-    };
 
     document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('.q-card').forEach((card) => {
