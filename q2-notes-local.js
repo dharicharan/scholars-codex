@@ -73,7 +73,19 @@
             } else {
                 const txt = document.createElement('div');
                 txt.className = 'note-md';
-                txt.innerHTML = window.marked ? window.marked.parse(n.text || '') : (n.text || '');
+                const raw = n.text || '';
+                if (window.marked) {
+                    const mathBlocks = [];
+                    const safeMd = raw.replace(/(\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\$[^$\n]+?\$|\\\([\s\S]+?\\\))/g, (m) => {
+                        mathBlocks.push(m);
+                        return `@@MATH_${mathBlocks.length - 1}@@`;
+                    });
+                    let parsed = window.marked.parse(safeMd);
+                    parsed = parsed.replace(/@@MATH_(\d+)@@/g, (_, idx) => mathBlocks[Number(idx)]);
+                    txt.innerHTML = parsed;
+                } else {
+                    txt.textContent = raw;
+                }
                 renderMath(txt);
                 item.appendChild(txt);
             }
