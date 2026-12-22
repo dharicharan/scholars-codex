@@ -1,17 +1,26 @@
 (function () {
     const SUPABASE_URL = 'https://mexqamzvcnkeejylyndc.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_jm0wZ2Xa8_nkhBiYqSjLSw_drIFCLK2';
-    const SYNC_KEY = localStorage.getItem('pyqs_sync_key') || 'default';
     const hasSupabase = SUPABASE_URL.startsWith('http') && !SUPABASE_ANON_KEY.startsWith('YOUR_');
+
+    function getSession() {
+        try { return JSON.parse(localStorage.getItem('pyqs_sb_session') || 'null'); } catch { return null; }
+    }
+    function getSyncKey() {
+        const s = getSession();
+        return (s && s.user && s.user.id) || localStorage.getItem('pyqs_sync_key') || 'default';
+    }
 
     const subject = document.body.dataset.subject || 'pyqs';
     const totalEl = document.getElementById('completed-stat');
     const totalCount = document.querySelectorAll('.q-card').length;
 
     function sbHeaders(extra) {
+        const s = getSession();
+        const token = (s && s.access_token) || SUPABASE_ANON_KEY;
         return Object.assign({
             apikey: SUPABASE_ANON_KEY,
-            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+            Authorization: `Bearer ${token}`,
             'Content-Type': 'application/json',
         }, extra || {});
     }
@@ -19,7 +28,7 @@
     async function syncFromCloud() {
         if (!hasSupabase) return;
         try {
-            const url = `${SUPABASE_URL}/rest/v1/notes?sync_key=eq.${encodeURIComponent(SYNC_KEY)}&subject=eq.${encodeURIComponent(subject)}&select=qid,notes`;
+            const url = `${SUPABASE_URL}/rest/v1/notes?sync_key=eq.${encodeURIComponent(getSyncKey())}&subject=eq.${encodeURIComponent(subject)}&select=qid,notes`;
             const res = await fetch(url, { headers: sbHeaders() });
             if (!res.ok) return;
             const rows = await res.json();
@@ -39,7 +48,7 @@
             await fetch(`${SUPABASE_URL}/rest/v1/notes?on_conflict=sync_key,subject,qid`, {
                 method: 'POST',
                 headers: sbHeaders({ Prefer: 'resolution=merge-duplicates' }),
-                body: JSON.stringify({ sync_key: SYNC_KEY, subject, qid: String(qid), notes }),
+                body: JSON.stringify({ sync_key: getSyncKey(), subject, qid: String(qid), notes }),
             });
         } catch (e) {
             console.warn('Cloud sync save failed:', e);
@@ -292,6 +301,83 @@
         });
         updateSolvedCounter();
         renderMath(document.body);
+        injectAuthUI();
         syncFromCloud();
     });
+
+    function injectAuthUI() {
+        if (!hasSupabase) return;
+        const bar = document.createElement('div');
+        bar.id = 'sb-auth-bar';
+        bar.style.cssText = 'position:fixed;top:12px;right:14px;z-index:9999;display:flex;gap:8px;align-items:center;font-family:system-ui,sans-serif;font-size:12px;';
+        document.body.appendChild(bar);
+
+        function renderBar() {
+            const s = getSession();
+            if (s && s.user) {
+                bar.innerHTML = `<span style="background:rgba(15,23,42,0.85);color:#cbd5e1;padding:5px 10px;border-radius:999px;border:1px solid rgba(148,163,184,0.25);">${s.user.email}</span><button id="sb-logout-btn" style="background:#ef4444;color:#fff;border:none;padding:5px 10px;border-radius:999px;cursor:pointer;">Sign Out</button>`;
+                document.getElementById('sb-logout-btn').onclick = () => {
+                    localStorage.removeItem('pyqs_sb_session');
+                    renderBar();
+                    syncFromCloud();
+                };
+            } else {
+                bar.innerHTML = `<button id="sb-login-btn" style="background:#0ea5e9;color:#fff;border:none;padding:6px 12px;border-radius:999px;cursor:pointer;font-weight:600;">Sign In</button>`;
+                document.getElementById('sb-login-btn').onclick = openAuthModal;
+            }
+        }
+
+        async function authRequest(endpoint, email, password) {
+            const res = await fetch(`${SUPABASE_URL}/auth/v1/${endpoint}`, {
+                method: 'POST',
+                headers: { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password }),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error_description || data.msg || 'Auth failed');
+            if (data.access_token) {
+                localStorage.setItem('pyqs_sb_session', JSON.stringify(data));
+                renderBar();
+                syncFromCloud();
+            } else {
+                alert('Check your email to confirm your account, then sign in.');
+            }
+        }
+
+        function openAuthModal() {
+            if (document.getElementById('sb-auth-modal')) return;
+            const modal = document.createElement('div');
+            modal.id = 'sb-auth-modal';
+            modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:10000;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;';
+            modal.innerHTML = `<div style="background:#0f172a;color:#f8fafc;padding:20px;border-radius:12px;width:300px;border:1px solid rgba(148,163,184,0.25);display:flex;flex-direction:column;gap:10px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;"><strong>Sync Notes</strong><button id="sb-close" style="background:none;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">×</button></div>
+                <input id="sb-email" type="email" placeholder="Email" style="padding:8px;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#fff;">
+                <input id="sb-pass" type="password" placeholder="Password" style="padding:8px;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#fff;">
+                <div id="sb-err" style="color:#f87171;font-size:12px;display:none;"></div>
+                <div style="display:flex;gap:8px;">
+                    <button id="sb-signin" style="flex:1;background:#0ea5e9;color:#fff;border:none;padding:8px;border-radius:6px;cursor:pointer;font-weight:600;">Sign In</button>
+                    <button id="sb-signup" style="flex:1;background:#334155;color:#fff;border:none;padding:8px;border-radius:6px;cursor:pointer;">Sign Up</button>
+                </div>
+            </div>`;
+            document.body.appendChild(modal);
+            document.getElementById('sb-close').onclick = () => modal.remove();
+            const submit = (ep) => async () => {
+                const email = document.getElementById('sb-email').value.trim();
+                const pass = document.getElementById('sb-pass').value;
+                const err = document.getElementById('sb-err');
+                err.style.display = 'none';
+                try {
+                    await authRequest(ep, email, pass);
+                    modal.remove();
+                } catch (e) {
+                    err.textContent = e.message;
+                    err.style.display = 'block';
+                }
+            };
+            document.getElementById('sb-signin').onclick = submit('token?grant_type=password');
+            document.getElementById('sb-signup').onclick = submit('signup');
+        }
+
+        renderBar();
+    }
 })();
