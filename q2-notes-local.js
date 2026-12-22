@@ -1,7 +1,50 @@
 (function () {
+    const SUPABASE_URL = 'https://mexqamzvcnkeejylyndc.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_jm0wZ2Xa8_nkhBiYqSjLSw_drIFCLK2';
+    const SYNC_KEY = localStorage.getItem('pyqs_sync_key') || 'default';
+    const hasSupabase = SUPABASE_URL.startsWith('http') && !SUPABASE_ANON_KEY.startsWith('YOUR_');
+
     const subject = document.body.dataset.subject || 'pyqs';
     const totalEl = document.getElementById('completed-stat');
     const totalCount = document.querySelectorAll('.q-card').length;
+
+    function sbHeaders(extra) {
+        return Object.assign({
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+            'Content-Type': 'application/json',
+        }, extra || {});
+    }
+
+    async function syncFromCloud() {
+        if (!hasSupabase) return;
+        try {
+            const url = `${SUPABASE_URL}/rest/v1/notes?sync_key=eq.${encodeURIComponent(SYNC_KEY)}&subject=eq.${encodeURIComponent(subject)}&select=qid,notes`;
+            const res = await fetch(url, { headers: sbHeaders() });
+            if (!res.ok) return;
+            const rows = await res.json();
+            rows.forEach((r) => {
+                localStorage.setItem(storageKey(r.qid), JSON.stringify(r.notes || []));
+                renderNotes(r.qid);
+            });
+            updateSolvedCounter();
+        } catch (e) {
+            console.warn('Cloud sync load failed:', e);
+        }
+    }
+
+    async function syncToCloud(qid, notes) {
+        if (!hasSupabase) return;
+        try {
+            await fetch(`${SUPABASE_URL}/rest/v1/notes?on_conflict=sync_key,subject,qid`, {
+                method: 'POST',
+                headers: sbHeaders({ Prefer: 'resolution=merge-duplicates' }),
+                body: JSON.stringify({ sync_key: SYNC_KEY, subject, qid: String(qid), notes }),
+            });
+        } catch (e) {
+            console.warn('Cloud sync save failed:', e);
+        }
+    }
 
     function storageKey(qid) {
         return `pyqs_notes_${subject}_${qid}`;
@@ -19,6 +62,7 @@
         localStorage.setItem(storageKey(qid), JSON.stringify(notes));
         updateCardStatus(qid, notes.length > 0);
         updateSolvedCounter();
+        syncToCloud(qid, notes);
     }
 
     function updateCardStatus(qid, solved) {
@@ -248,5 +292,6 @@
         });
         updateSolvedCounter();
         renderMath(document.body);
+        syncFromCloud();
     });
 })();
