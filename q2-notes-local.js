@@ -304,7 +304,22 @@
         buttons.forEach((btn) => container.appendChild(btn));
     }
 
+    function injectCompactStyles() {
+        const style = document.createElement('style');
+        style.textContent = `
+            .q-card { padding: 10px 12px !important; margin-bottom: 10px !important; }
+            .q-top { margin-bottom: 6px !important; gap: 6px !important; }
+            .pdf-q-wrap { padding: 4px 6px !important; }
+            .pdf-q-img { max-height: 460px; width: auto; max-width: 100%; margin: 0 auto !important; object-fit: contain; }
+            .q-footer { margin-top: 6px !important; gap: 4px !important; }
+            .answer-toggle, .notes-panel { padding: 4px 8px !important; font-size: 12px !important; }
+        `;
+        document.head.appendChild(style);
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
+        injectCompactStyles();
+        document.querySelectorAll('.notes-panel').forEach((p) => { p.open = false; });
         sortSidebarTopics();
         if (localStorage.getItem('pyqs_light_imgs') === '1') {
             document.body.classList.add('light-imgs');
