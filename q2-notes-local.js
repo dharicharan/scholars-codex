@@ -389,7 +389,6 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-        injectCompactStyles();
         document.querySelectorAll('.notes-panel').forEach((p) => { p.open = false; });
         sortSidebarTopics();
         if (localStorage.getItem('pyqs_light_imgs') === '1') {
