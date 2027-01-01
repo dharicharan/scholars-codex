@@ -290,7 +290,22 @@
         }
     });
 
+    function sortSidebarTopics() {
+        const sb = document.getElementById('topic-sidebar');
+        if (!sb) return;
+        const buttons = Array.from(sb.querySelectorAll('.sidebar-topic-btn:not([data-topic="all"])'));
+        if (!buttons.length) return;
+        const container = buttons[0].parentElement;
+        buttons.sort((a, b) => {
+            const countA = parseInt(a.querySelector('.sidebar-count')?.textContent || '0', 10);
+            const countB = parseInt(b.querySelector('.sidebar-count')?.textContent || '0', 10);
+            return countB - countA;
+        });
+        buttons.forEach((btn) => container.appendChild(btn));
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
+        sortSidebarTopics();
         if (localStorage.getItem('pyqs_light_imgs') === '1') {
             document.body.classList.add('light-imgs');
             const btn = document.getElementById('img-theme-btn');
