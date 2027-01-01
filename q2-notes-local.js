@@ -377,8 +377,8 @@
             .q-id { font-size: 11px !important; background: var(--bg-elevated) !important; color: var(--text-muted) !important; }
             .q-src { font-size: 11.5px !important; color: var(--text-dim) !important; }
             .q-meta-chip { font-size: 11px !important; background: var(--bg-elevated) !important; color: var(--text-muted) !important; }
-            .pdf-q-wrap { padding: 4px 6px !important; border-radius: 6px !important; border: 1px solid var(--border-subtle) !important; }
-            .pdf-q-img { max-height: 460px; width: auto; max-width: 100%; margin: 0 auto !important; object-fit: contain; }
+            .pdf-q-wrap { padding: 4px 6px !important; border-radius: 6px !important; border: 1px solid var(--border-subtle) !important; max-height: 520px; overflow-y: auto; overflow-x: auto; }
+            .pdf-q-img { width: 100%; max-width: 100%; height: auto; margin: 0 auto !important; display: block; }
             .q-footer { margin-top: 6px !important; gap: 4px !important; }
             .answer-toggle, .notes-panel {
                 background: var(--bg-page) !important; border: 1px solid var(--border-subtle) !important;
