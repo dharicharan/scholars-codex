@@ -307,12 +307,83 @@
     function injectCompactStyles() {
         const style = document.createElement('style');
         style.textContent = `
-            .q-card { padding: 10px 12px !important; margin-bottom: 10px !important; }
+            :root {
+                --bg-page: #0c0e12;
+                --bg-surface: #12151c;
+                --bg-elevated: #181c26;
+                --border-subtle: rgba(255, 255, 255, 0.08);
+                --border-strong: rgba(255, 255, 255, 0.16);
+                --text-main: #f3f4f6;
+                --text-muted: #9ca3af;
+                --text-dim: #6b7280;
+                --accent: #3b82f6;
+            }
+            body { background: var(--bg-page) !important; color: var(--text-main) !important; }
+            header { background: rgba(12, 14, 18, 0.92) !important; backdrop-filter: blur(10px); border-bottom: 1px solid var(--border-subtle) !important; }
+            .main-container { padding: 0 18px !important; margin: 16px 0 !important; }
+            .page-layout { gap: 18px !important; }
+
+            .sidebar {
+                width: 268px !important; padding: 12px !important;
+                background: var(--bg-surface) !important; border: 1px solid var(--border-subtle) !important;
+                border-radius: 12px !important;
+            }
+            .sidebar-section { margin-bottom: 14px !important; }
+            .sidebar-title { font-size: 10px !important; letter-spacing: 0.09em !important; color: var(--text-dim) !important; margin-bottom: 6px !important; }
+            .subject-link { padding: 7px 10px !important; border-radius: 8px !important; font-size: 12.5px !important; }
+            .subject-link.active { background: var(--bg-elevated) !important; color: #fff !important; border-color: var(--border-strong) !important; }
+            .status-pill { padding: 5px 4px !important; font-size: 11px !important; border-radius: 6px !important; background: var(--bg-page) !important; }
+            .status-pill.active { background: rgba(16, 185, 129, 0.14) !important; color: #34d399 !important; border-color: rgba(16, 185, 129, 0.35) !important; }
+            .sidebar-topic-btn {
+                padding: 6px 9px !important; border-radius: 6px !important; font-size: 12px !important;
+                border-left: 2px solid transparent !important; transition: background 0.12s ease, color 0.12s ease;
+            }
+            .sidebar-topic-btn:hover { background: var(--bg-elevated) !important; color: #f9fafb !important; }
+            .sidebar-topic-btn.active {
+                background: rgba(59, 130, 246, 0.12) !important; color: #93c5fd !important;
+                border-left-color: var(--accent) !important; font-weight: 600 !important;
+            }
+            .sidebar-count { font-variant-numeric: tabular-nums; font-size: 11px !important; color: var(--text-dim) !important; }
+            .sidebar-topic-btn.active .sidebar-count { color: #93c5fd !important; opacity: 0.9 !important; }
+
+            .hero-banner {
+                background: var(--bg-surface) !important; border: 1px solid var(--border-subtle) !important;
+                border-radius: 12px !important; padding: 14px 18px !important; margin-bottom: 12px !important;
+            }
+            .hero-info h2 { font-size: 17px !important; font-weight: 700 !important; letter-spacing: -0.015em; }
+            .hero-info p { font-size: 12.5px !important; color: var(--text-muted) !important; }
+            .stat-badge { background: var(--bg-page) !important; border: 1px solid var(--border-subtle) !important; border-radius: 8px !important; padding: 8px 14px !important; }
+            .stat-badge .num { font-size: 16px !important; font-variant-numeric: tabular-nums; }
+
+            .filter-bar { margin-bottom: 12px !important; }
+            .search-input {
+                background: var(--bg-surface) !important; border: 1px solid var(--border-subtle) !important;
+                border-radius: 8px !important; padding: 8px 12px !important; font-size: 13px !important;
+            }
+            .search-input:focus { border-color: var(--accent) !important; box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15); }
+
+            .topic-heading {
+                font-size: 14.5px !important; font-weight: 600 !important; letter-spacing: -0.01em;
+                margin: 20px 0 10px !important; padding-bottom: 6px !important; border-bottom: 1px solid var(--border-subtle) !important;
+            }
+            .q-card {
+                background: var(--bg-surface) !important; border: 1px solid var(--border-subtle) !important;
+                border-radius: 10px !important; padding: 10px 12px !important; margin-bottom: 10px !important;
+                transition: border-color 0.15s ease;
+            }
+            .q-card:hover { border-color: var(--border-strong) !important; }
             .q-top { margin-bottom: 6px !important; gap: 6px !important; }
-            .pdf-q-wrap { padding: 4px 6px !important; }
+            .q-num { font-size: 12px !important; color: #93c5fd !important; }
+            .q-id { font-size: 11px !important; background: var(--bg-elevated) !important; color: var(--text-muted) !important; }
+            .q-src { font-size: 11.5px !important; color: var(--text-dim) !important; }
+            .q-meta-chip { font-size: 11px !important; background: var(--bg-elevated) !important; color: var(--text-muted) !important; }
+            .pdf-q-wrap { padding: 4px 6px !important; border-radius: 6px !important; border: 1px solid var(--border-subtle) !important; }
             .pdf-q-img { max-height: 460px; width: auto; max-width: 100%; margin: 0 auto !important; object-fit: contain; }
             .q-footer { margin-top: 6px !important; gap: 4px !important; }
-            .answer-toggle, .notes-panel { padding: 4px 8px !important; font-size: 12px !important; }
+            .answer-toggle, .notes-panel {
+                background: var(--bg-page) !important; border: 1px solid var(--border-subtle) !important;
+                border-radius: 6px !important; padding: 4px 8px !important; font-size: 12px !important;
+            }
         `;
         document.head.appendChild(style);
     }
