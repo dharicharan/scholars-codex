@@ -389,7 +389,13 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-        document.querySelectorAll('.notes-panel').forEach((p) => { p.open = false; });
+        document.querySelectorAll('.notes-panel').forEach((p) => {
+            p.open = false;
+            const gallery = p.querySelector('.notes-gallery');
+            if (gallery && p.parentElement) {
+                p.parentElement.appendChild(gallery);
+            }
+        });
         sortSidebarTopics();
         if (localStorage.getItem('pyqs_light_imgs') === '1') {
             document.body.classList.add('light-imgs');
